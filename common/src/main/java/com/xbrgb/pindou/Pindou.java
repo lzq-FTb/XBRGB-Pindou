@@ -25,6 +25,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 import org.slf4j.*;
 
 import java.io.InputStreamReader;
@@ -54,6 +55,47 @@ public class Pindou {
 
     private static final Map<String, BrandData> BRANDS = new LinkedHashMap<>();
     private static boolean initialized = false;
+
+    /**
+     * 地图调色板：拼豆颜色只能就近映射到这些固定色。
+     * 想加更多候选色，往这里补 MapColor 常量即可（比如 terracotta 系列）。
+     */
+    private static final MapColor[] MAP_PALETTE = {
+            MapColor.GRASS, MapColor.SAND, MapColor.WOOL, MapColor.FIRE, MapColor.ICE,
+            MapColor.METAL, MapColor.PLANT, MapColor.SNOW, MapColor.CLAY, MapColor.DIRT,
+            MapColor.STONE, MapColor.WATER, MapColor.WOOD, MapColor.QUARTZ, MapColor.GOLD,
+            MapColor.DIAMOND, MapColor.LAPIS, MapColor.EMERALD, MapColor.PODZOL, MapColor.NETHER,
+            MapColor.COLOR_ORANGE, MapColor.COLOR_MAGENTA, MapColor.COLOR_LIGHT_BLUE,
+            MapColor.COLOR_YELLOW, MapColor.COLOR_LIGHT_GREEN, MapColor.COLOR_PINK,
+            MapColor.COLOR_GRAY, MapColor.COLOR_LIGHT_GRAY, MapColor.COLOR_CYAN,
+            MapColor.COLOR_PURPLE, MapColor.COLOR_BLUE, MapColor.COLOR_BROWN,
+            MapColor.COLOR_GREEN, MapColor.COLOR_RED, MapColor.COLOR_BLACK,
+            MapColor.TERRACOTTA_WHITE, MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_MAGENTA,
+            MapColor.TERRACOTTA_LIGHT_BLUE, MapColor.TERRACOTTA_YELLOW, MapColor.TERRACOTTA_LIGHT_GREEN,
+            MapColor.TERRACOTTA_PINK, MapColor.TERRACOTTA_GRAY, MapColor.TERRACOTTA_LIGHT_GRAY,
+            MapColor.TERRACOTTA_CYAN, MapColor.TERRACOTTA_PURPLE, MapColor.TERRACOTTA_BLUE,
+            MapColor.TERRACOTTA_BROWN, MapColor.TERRACOTTA_GREEN, MapColor.TERRACOTTA_RED,
+            MapColor.TERRACOTTA_BLACK, MapColor.CRIMSON_NYLIUM, MapColor.WARPED_NYLIUM,
+            MapColor.DEEPSLATE, MapColor.RAW_IRON, MapColor.WARPED_STEM
+    };
+
+    /** RGB -> 最近的 MapColor（地图上就靠这个颜色）。 */
+    private static MapColor nearestMapColor(int[] rgb) {
+        int r = rgb[0], g = rgb[1], b = rgb[2];
+        MapColor best = MapColor.STONE;
+        long bestDist = Long.MAX_VALUE;
+        for (MapColor c : MAP_PALETTE) {
+            int cr = (c.color >> 16) & 0xFF;
+            int cg = (c.color >> 8) & 0xFF;
+            int cb = c.color & 0xFF;
+            long d = (long) (r - cr) * (r - cr) + (long) (g - cg) * (g - cg) + (long) (b - cb) * (b - cb);
+            if (d < bestDist) {
+                bestDist = d;
+                best = c;
+            }
+        }
+        return best;
+    }
 
     public static void init() {
         if (initialized) return;
@@ -102,7 +144,9 @@ public class Pindou {
                 String code = entry.getKey();
                 ColorInfo info = entry.getValue();
                 String blockName = brandId + "_" + code.toLowerCase();
-                Block block = new Block(BlockBehaviour.Properties.of().noOcclusion());
+                Block block = new Block(BlockBehaviour.Properties.of()
+                        .noOcclusion()
+                        .mapColor(nearestMapColor(info.rgb)));   // ← 地图颜色（本次改动）
                 // 将 rgbStr 和 hex 传给 PindouBlocks
                 PindouBlocks.register(blockName, block, brand.brand, code, info.rgb, info.rgbStr, info.hex);
             }
