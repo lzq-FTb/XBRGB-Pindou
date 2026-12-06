@@ -56,27 +56,75 @@ public class Pindou {
     private static final Map<String, BrandData> BRANDS = new LinkedHashMap<>();
     private static boolean initialized = false;
 
+    /** MapColor 常量 + 它的调色板 RGB（写死，避免依赖映射的字段名）。 */
+    private record Palette(MapColor color, int rgb) {}
+
     /**
-     * 地图调色板：拼豆颜色只能就近映射到这些固定色。
-     * 想加更多候选色，往这里补 MapColor 常量即可（比如 terracotta 系列）。
+     * 地图调色板。拼豆颜色只能就近映射到这些固定色，
+     * 想要更细就往表里加 MapColor 常量（记得配对 RGB）。
      */
-    private static final MapColor[] MAP_PALETTE = {
-            MapColor.GRASS, MapColor.SAND, MapColor.WOOL, MapColor.FIRE, MapColor.ICE,
-            MapColor.METAL, MapColor.PLANT, MapColor.SNOW, MapColor.CLAY, MapColor.DIRT,
-            MapColor.STONE, MapColor.WATER, MapColor.WOOD, MapColor.QUARTZ, MapColor.GOLD,
-            MapColor.DIAMOND, MapColor.LAPIS, MapColor.EMERALD, MapColor.PODZOL, MapColor.NETHER,
-            MapColor.COLOR_ORANGE, MapColor.COLOR_MAGENTA, MapColor.COLOR_LIGHT_BLUE,
-            MapColor.COLOR_YELLOW, MapColor.COLOR_LIGHT_GREEN, MapColor.COLOR_PINK,
-            MapColor.COLOR_GRAY, MapColor.COLOR_LIGHT_GRAY, MapColor.COLOR_CYAN,
-            MapColor.COLOR_PURPLE, MapColor.COLOR_BLUE, MapColor.COLOR_BROWN,
-            MapColor.COLOR_GREEN, MapColor.COLOR_RED, MapColor.COLOR_BLACK,
-            MapColor.TERRACOTTA_WHITE, MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_MAGENTA,
-            MapColor.TERRACOTTA_LIGHT_BLUE, MapColor.TERRACOTTA_YELLOW, MapColor.TERRACOTTA_LIGHT_GREEN,
-            MapColor.TERRACOTTA_PINK, MapColor.TERRACOTTA_GRAY, MapColor.TERRACOTTA_LIGHT_GRAY,
-            MapColor.TERRACOTTA_CYAN, MapColor.TERRACOTTA_PURPLE, MapColor.TERRACOTTA_BLUE,
-            MapColor.TERRACOTTA_BROWN, MapColor.TERRACOTTA_GREEN, MapColor.TERRACOTTA_RED,
-            MapColor.TERRACOTTA_BLACK, MapColor.CRIMSON_NYLIUM, MapColor.WARPED_NYLIUM,
-            MapColor.DEEPSLATE, MapColor.RAW_IRON, MapColor.WARPED_STEM
+    private static final Palette[] MAP_PALETTE = {
+            new Palette(MapColor.GRASS, 0x7FB238),
+            new Palette(MapColor.SAND, 0xF7E9A3),
+            new Palette(MapColor.WOOL, 0xC7C7C7),
+            new Palette(MapColor.FIRE, 0xFF0000),
+            new Palette(MapColor.ICE, 0xA0A0FF),
+            new Palette(MapColor.METAL, 0xA7A7A7),
+            new Palette(MapColor.PLANT, 0x007C00),
+            new Palette(MapColor.SNOW, 0xFFFFFF),
+            new Palette(MapColor.CLAY, 0xA4A8B8),
+            new Palette(MapColor.DIRT, 0x976D4D),
+            new Palette(MapColor.STONE, 0x707070),
+            new Palette(MapColor.WATER, 0x4040FF),
+            new Palette(MapColor.WOOD, 0x8F7748),
+            new Palette(MapColor.QUARTZ, 0xFFFCF5),
+            new Palette(MapColor.GOLD, 0xFAEE4D),
+            new Palette(MapColor.DIAMOND, 0x5CDBD5),
+            new Palette(MapColor.LAPIS, 0x4A80FF),
+            new Palette(MapColor.EMERALD, 0x00D93A),
+            new Palette(MapColor.PODZOL, 0x815631),
+            new Palette(MapColor.NETHER, 0x700200),
+            new Palette(MapColor.COLOR_ORANGE, 0xD87F33),
+            new Palette(MapColor.COLOR_MAGENTA, 0xB24CD8),
+            new Palette(MapColor.COLOR_LIGHT_BLUE, 0x6699D8),
+            new Palette(MapColor.COLOR_YELLOW, 0xE5E533),
+            new Palette(MapColor.COLOR_LIGHT_GREEN, 0x7FCC19),
+            new Palette(MapColor.COLOR_PINK, 0xF27FA5),
+            new Palette(MapColor.COLOR_GRAY, 0x4C4C4C),
+            new Palette(MapColor.COLOR_LIGHT_GRAY, 0x999999),
+            new Palette(MapColor.COLOR_CYAN, 0x4C7F99),
+            new Palette(MapColor.COLOR_PURPLE, 0x7F3FB2),
+            new Palette(MapColor.COLOR_BLUE, 0x334CB2),
+            new Palette(MapColor.COLOR_BROWN, 0x664C33),
+            new Palette(MapColor.COLOR_GREEN, 0x667F33),
+            new Palette(MapColor.COLOR_RED, 0x993333),
+            new Palette(MapColor.COLOR_BLACK, 0x191919),
+            new Palette(MapColor.TERRACOTTA_WHITE, 0xD1B1A1),
+            new Palette(MapColor.TERRACOTTA_ORANGE, 0x9F5224),
+            new Palette(MapColor.TERRACOTTA_MAGENTA, 0x95576C),
+            new Palette(MapColor.TERRACOTTA_LIGHT_BLUE, 0x706C8A),
+            new Palette(MapColor.TERRACOTTA_YELLOW, 0xBA8524),
+            new Palette(MapColor.TERRACOTTA_LIGHT_GREEN, 0x677535),
+            new Palette(MapColor.TERRACOTTA_PINK, 0xA04D4E),
+            new Palette(MapColor.TERRACOTTA_GRAY, 0x392923),
+            new Palette(MapColor.TERRACOTTA_LIGHT_GRAY, 0x876B62),
+            new Palette(MapColor.TERRACOTTA_CYAN, 0x575C5C),
+            new Palette(MapColor.TERRACOTTA_PURPLE, 0x7A4958),
+            new Palette(MapColor.TERRACOTTA_BLUE, 0x4C3E5C),
+            new Palette(MapColor.TERRACOTTA_BROWN, 0x4C3223),
+            new Palette(MapColor.TERRACOTTA_GREEN, 0x4C522A),
+            new Palette(MapColor.TERRACOTTA_RED, 0x8E3C2E),
+            new Palette(MapColor.TERRACOTTA_BLACK, 0x251610),
+            new Palette(MapColor.CRIMSON_NYLIUM, 0xBD3031),
+            new Palette(MapColor.CRIMSON_STEM, 0x943F61),
+            new Palette(MapColor.CRIMSON_HYPHAE, 0x5C191D),
+            new Palette(MapColor.WARPED_NYLIUM, 0x167E86),
+            new Palette(MapColor.WARPED_STEM, 0x3A8E8C),
+            new Palette(MapColor.WARPED_HYPHAE, 0x562C3E),
+            new Palette(MapColor.WARPED_WART_BLOCK, 0x14B485),
+            new Palette(MapColor.DEEPSLATE, 0x646464),
+            new Palette(MapColor.RAW_IRON, 0xD8AF93),
+            new Palette(MapColor.GLOW_LICHEN, 0x7FA796)
     };
 
     /** RGB -> 最近的 MapColor（地图上就靠这个颜色）。 */
@@ -84,14 +132,15 @@ public class Pindou {
         int r = rgb[0], g = rgb[1], b = rgb[2];
         MapColor best = MapColor.STONE;
         long bestDist = Long.MAX_VALUE;
-        for (MapColor c : MAP_PALETTE) {
-            int cr = (c.color >> 16) & 0xFF;
-            int cg = (c.color >> 8) & 0xFF;
-            int cb = c.color & 0xFF;
+        for (Palette p : MAP_PALETTE) {
+            int hex = p.rgb();
+            int cr = (hex >> 16) & 0xFF;
+            int cg = (hex >> 8) & 0xFF;
+            int cb = hex & 0xFF;
             long d = (long) (r - cr) * (r - cr) + (long) (g - cg) * (g - cg) + (long) (b - cb) * (b - cb);
             if (d < bestDist) {
                 bestDist = d;
-                best = c;
+                best = p.color();
             }
         }
         return best;
